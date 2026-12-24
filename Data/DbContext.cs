@@ -19,6 +19,7 @@ public static class DbContext
         ";
         connection.Execute(sql, new { name = newStack.Name });
     }
+
     public static Stacks? GetStack(string name)
     {
         using var connection = new NpgsqlConnection(connectionString);
@@ -28,5 +29,18 @@ public static class DbContext
         ";
         Stacks? stack = connection.QuerySingleOrDefault<Stacks>(sql, new { name });
         return stack;
+    }
+
+    public static List<StackUserDTO> GetAllStacks()
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = """
+            SELECT
+                ROW_NUMBER() OVER (ORDER BY id) AS "RowNumber",
+                name AS "Name"
+            FROM stacks
+            ORDER BY id;
+            """;
+        return connection.Query<StackUserDTO>(sql).ToList();
     }
 }

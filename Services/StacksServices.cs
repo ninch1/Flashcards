@@ -19,6 +19,7 @@ public static class StacksServices
             throw new Exception($"There was problem when inserting a new Stack to database! Exception message: {ex.Message}");
         }
     }
+
     public static bool Contains(string name)
     {
         try
@@ -29,6 +30,18 @@ public static class StacksServices
         catch (Exception ex)
         {
             throw new Exception($"There was problem when selecting a Stack from  database! Exception message: {ex.Message}");
+        }
+    }
+
+    public static List<StackUserDTO> ViewAllStacks()
+    {
+        try
+        {
+            return DbContext.GetAllStacks();
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when selecting Stacks from  database! Exception message: {ex.Message}");
         }
     }
 }
