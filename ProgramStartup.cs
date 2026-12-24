@@ -26,8 +26,10 @@ static public class ProgramStartup
             string sql = @"
                 CREATE TABLE IF NOT EXISTS stacks (
                     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                    name VARCHAR(100) NOT NULL
-                    );
+                    name VARCHAR(100) NOT NULL,
+                    
+                    CONSTRAINT unique_stack_name UNIQUE (name)
+                );
 
                 CREATE TABLE IF NOT EXISTS flashcards (
                     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -39,7 +41,7 @@ static public class ProgramStartup
                         FOREIGN KEY (stack_id)
                         REFERENCES stacks(id)
                         ON DELETE CASCADE
-                )
+                );
             ";
             connection.Execute(sql);
         }

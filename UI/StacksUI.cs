@@ -1,4 +1,8 @@
 using System;
+using Flashcards.DTOs.Stack;
+using Flashcards.Models;
+using Flashcards.Services;
+using Flashcards.UI.Input;
 using Microsoft.AspNetCore.Components.Web;
 using Spectre.Console;
 
@@ -48,9 +52,21 @@ public static class StacksUI
 
     public static void AddUI()
     {
+        string name = StackInput.Name();
+        if (name == "q") return;
+        if (StacksServices.Contains(name))
+        {
+            AnsiConsole.MarkupLine("[yellow]Stack with this name already exists![/]");
+            AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
+            Console.ReadKey();
+            AddUI();
+            return;
+        }
+        StackCreateDTO newStack = new StackCreateDTO(name);
+        StacksServices.CreateNew(newStack);
         PresetsUI.Title();
-        AnsiConsole.MarkupLine("[#ADD8E6]Add Stack[/]");
-        PresetsUI.QToCancel();
-        var name = AnsiConsole.Ask<string>("[green]Enter Stack name[/]:");
+        AnsiConsole.MarkupLine("[green]New Stack was created successfully![/]");
+        AnsiConsole.MarkupLine("[yellow]Press any key to return to menu...[/]");
+        Console.ReadKey();
     }
 }
