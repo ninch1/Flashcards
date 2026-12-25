@@ -32,6 +32,18 @@ public static class StacksServices
             throw new Exception($"There was problem when selecting a Stack from  database! Exception message: {ex.Message}");
         }
     }
+    public static bool ContainsRow(int rowId)
+    {
+        try
+        {
+            StackUserDTO? stack = DbContext.GetStackRow(rowId);
+            return stack != null;
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when selecting a Stack from  database! Exception message: {ex.Message}");
+        }
+    }
 
     public static List<StackUserDTO> ViewAllStacks()
     {
@@ -42,6 +54,18 @@ public static class StacksServices
         catch (Exception ex)
         {
             throw new Exception($"There was problem when selecting Stacks from  database! Exception message: {ex.Message}");
+        }
+    }
+
+    public static void UpdateStack(int rowId, string newName)
+    {
+        try
+        {
+            DbContext.UpdateStack(rowId, newName);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when updating a Stack in the database! Exception message: {ex.Message}");
         }
     }
 }

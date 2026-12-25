@@ -39,9 +39,10 @@ public static class StacksUI
                     ViewStacksUI();
                     break;
                 case 2:
-                    AddUI();
+                    AddStackUI();
                     break;
                 case 3:
+                    UpdateStackUI();
                     break;
                 case 4:
                     break;
@@ -51,7 +52,7 @@ public static class StacksUI
         }
     }
 
-    public static void AddUI()
+    public static void AddStackUI()
     {
         string name = StackInput.Name();
         if (name == "q") return;
@@ -60,7 +61,7 @@ public static class StacksUI
             AnsiConsole.MarkupLine("[yellow]Stack with this name already exists![/]");
             AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
             Console.ReadKey();
-            AddUI();
+            AddStackUI();
             return;
         }
         StackCreateDTO newStack = new StackCreateDTO(name);
@@ -70,6 +71,7 @@ public static class StacksUI
         AnsiConsole.MarkupLine("[yellow]Press any key to return to menu...[/]");
         Console.ReadKey();
     }
+
     public static void ViewStacksUI()
     {
         PresetsUI.Title();
@@ -94,6 +96,45 @@ public static class StacksUI
             AnsiConsole.Write(table);
         }
 
+        AnsiConsole.MarkupLine("[yellow]Press any key to return to menu...[/]");
+        Console.ReadKey();
+    }
+
+    public static void UpdateStackUI()
+    {
+        PresetsUI.Title();
+        AnsiConsole.MarkupLine("[#ADD8E6]Stacks[/]");
+        var id = AnsiConsole.Ask<string>("[green]Please enter id of Stack you want to update[/] [dim yellow](or q to cancel)[/]:");
+        if (id == "q") return;
+        if (id == null || !int.TryParse(id, out int rowId) || rowId <= 0)
+        {
+            AnsiConsole.MarkupLine("[red]Please enter valid id![/]");
+            AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
+            Console.ReadKey();
+            UpdateStackUI();
+            return;
+        }
+        else if (!StacksServices.ContainsRow(rowId))
+        {
+            AnsiConsole.MarkupLine("[red]Stack with this id does not exist![/]");
+            AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
+            Console.ReadKey();
+            UpdateStackUI();
+            return;
+        }
+        var newName = AnsiConsole.Ask<string>("[green]Please enter new name for the Stack[/] [dim yellow](or q to cancel)[/]:");
+        if (newName == "q") return;
+        if (newName == null || newName.Length < 1 || newName.Length > 100)
+        {
+            AnsiConsole.MarkupLine("[red]Please enter valid name, under 100 characters![/]");
+            AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
+            Console.ReadKey();
+            UpdateStackUI();
+            return;
+        }
+        StacksServices.UpdateStack(rowId, newName);
+        PresetsUI.Title();
+        AnsiConsole.MarkupLine("[green]Stack was updated successfully![/]");
         AnsiConsole.MarkupLine("[yellow]Press any key to return to menu...[/]");
         Console.ReadKey();
     }
