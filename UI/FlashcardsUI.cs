@@ -43,10 +43,10 @@ public static class FlashcardsUI
                     AddFlashcardsUI();
                     break;
                 case 3:
-                    UpdateStackUI();
+                    UpdateFlashcardUI();
                     break;
                 case 4:
-                    RemoveStackUI();
+                    RemoveFlashcardUI();
                     break;
                 default:
                     break;
@@ -106,70 +106,101 @@ public static class FlashcardsUI
         Console.ReadKey();
     }
 
-    public static void UpdateStackUI()
+    public static void UpdateFlashcardUI()
     {
         PresetsUI.Title();
-        AnsiConsole.MarkupLine("[#ADD8E6]Stacks[/]");
-        var id = AnsiConsole.Ask<string>("[green]Please enter id of Stack you want to update[/] [dim yellow](or q to cancel)[/]:");
+        AnsiConsole.MarkupLine("[#ADD8E6]Flashcards[/]");
+        var id = AnsiConsole.Ask<string>("[green]Please enter id of Flashcard you want to update[/] [dim yellow](or q to cancel)[/]:");
         if (id == "q") return;
         if (id == null || !int.TryParse(id, out int rowId) || rowId <= 0)
         {
             AnsiConsole.MarkupLine("[red]Please enter valid id![/]");
             AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
             Console.ReadKey();
-            UpdateStackUI();
+            UpdateFlashcardUI();
             return;
         }
-        else if (!StacksServices.ContainsRow(rowId))
+        else if (!FlashcardServices.ContainsRow(rowId))
         {
-            AnsiConsole.MarkupLine("[red]Stack with this id does not exist![/]");
+            AnsiConsole.MarkupLine("[red]Flashcard with this id does not exist![/]");
             AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
             Console.ReadKey();
-            UpdateStackUI();
+            UpdateFlashcardUI();
             return;
         }
-        var newName = AnsiConsole.Ask<string>("[green]Please enter new name for the Stack[/] [dim yellow](or q to cancel)[/]:");
-        if (newName == "q") return;
-        if (newName == null || newName.Length < 1 || newName.Length > 100)
+
+        Dictionary<string, int> updateChoices = new Dictionary<string, int>
         {
-            AnsiConsole.MarkupLine("[red]Please enter valid name, under 100 characters![/]");
-            AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
-            Console.ReadKey();
-            UpdateStackUI();
-            return;
-        }
-        StacksServices.UpdateStack(rowId, newName);
+            { "Question", 1 },
+            { "Answer", 2 },
+            { "Stack id", 3 },
+            { "Return to flashcards menu", 4 }
+        };
+
         PresetsUI.Title();
-        AnsiConsole.MarkupLine("[green]Stack was updated successfully![/]");
+        AnsiConsole.MarkupLine("[#ADD8E6]Update Flashcard[/]");
+        var updateChoiceInput = AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .AddChoices(updateChoices.Keys));
+        var updateChoice = updateChoices[updateChoiceInput];
+
+        if (updateChoice == 4) return;
+
+        switch (updateChoice)
+        {
+            case 1:
+                PresetsUI.QToCancel();
+                string question = FlashcardInput.Question();
+                if (question == "q") return;
+                FlashcardServices.UpdateQuestion(rowId, question);
+                break;
+            case 2:
+                PresetsUI.QToCancel();
+                string answer = FlashcardInput.Answer();
+                if (answer == "q") return;
+                FlashcardServices.UpdateAnswer(rowId, answer);
+                break;
+            case 3:
+                PresetsUI.QToCancel();
+                string stackId = FlashcardInput.Stack();
+                if (stackId == "q") return;
+                FlashcardServices.UpdateStack(rowId, int.Parse(stackId));
+                break;
+            default:
+                return;
+        }
+
+        PresetsUI.Title();
+        AnsiConsole.MarkupLine("[green]Flashcard was updated successfully![/]");
         AnsiConsole.MarkupLine("[yellow]Press any key to return to menu...[/]");
         Console.ReadKey();
     }
 
-    public static void RemoveStackUI()
+    public static void RemoveFlashcardUI()
     {
         PresetsUI.Title();
-        AnsiConsole.MarkupLine("[#ADD8E6]Stacks[/]");
-        var id = AnsiConsole.Ask<string>("[green]Please enter id of Stack you want to remove[/] [dim yellow](or q to cancel)[/]:");
+        AnsiConsole.MarkupLine("[#ADD8E6]Flashcards[/]");
+        var id = AnsiConsole.Ask<string>("[green]Please enter id of Flashcard you want to remove[/] [dim yellow](or q to cancel)[/]:");
         if (id == "q") return;
         if (id == null || !int.TryParse(id, out int rowId) || rowId <= 0)
         {
             AnsiConsole.MarkupLine("[red]Please enter valid id![/]");
             AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
             Console.ReadKey();
-            RemoveStackUI();
+            RemoveFlashcardUI();
             return;
         }
-        else if (!StacksServices.ContainsRow(rowId))
+        else if (!FlashcardServices.ContainsRow(rowId))
         {
-            AnsiConsole.MarkupLine("[red]Stack with this id does not exist![/]");
+            AnsiConsole.MarkupLine("[red]Flashcard with this id does not exist![/]");
             AnsiConsole.MarkupLine("[yellow]Press any key to try again...[/]");
             Console.ReadKey();
-            RemoveStackUI();
+            RemoveFlashcardUI();
             return;
         }
-        StacksServices.RemoveStack(rowId);
+        FlashcardServices.RemoveFlashcard(rowId);
         PresetsUI.Title();
-        AnsiConsole.MarkupLine("[green]Stack was removed successfully![/]");
+        AnsiConsole.MarkupLine("[green]Flashcard was removed successfully![/]");
         AnsiConsole.MarkupLine("[yellow]Press any key to return to menu...[/]");
         Console.ReadKey();
     }

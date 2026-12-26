@@ -89,4 +89,47 @@ public static class DbContext
         ";
         return connection.Query<Flashcard>(sql).ToList();
     }
+
+    public static void UpdateFlashcardQuestion(int id, string question)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            UPDATE flashcards
+            SET question = @question
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { question, id });
+    }
+
+    public static void UpdateFlashcardAnswer(int id, string answer)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            UPDATE flashcards
+            SET answer = @answer
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { answer, id });
+    }
+
+    public static void UpdateFlashcardStack(int id, int stackId)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            UPDATE flashcards
+            SET stack_id = @stackId
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { stackId, id });
+    }
+
+    public static void DeleteFlashcard(int id)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            DELETE FROM flashcards
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { id });
+    }
 }

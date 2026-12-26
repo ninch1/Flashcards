@@ -35,4 +35,80 @@ public static class FlashcardServices
         }
         return flashcardsResponse;
     }
+
+    public static bool ContainsRow(int rowId)
+    {
+        try
+        {
+            List<Flashcard> flashcards = DbContext.GetAllFlashcards();
+            int index = rowId - 1;
+            return index >= 0 && index < flashcards.Count;
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when selecting a Flashcard from  database! Exception message: {ex.Message}");
+        }
+    }
+
+    public static void UpdateQuestion(int rowId, string question)
+    {
+        try
+        {
+            List<Flashcard> flashcards = DbContext.GetAllFlashcards();
+            int index = rowId - 1;
+            int id = (int)flashcards[index].Id;
+            DbContext.UpdateFlashcardQuestion(id, question);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when updating a Flashcard in the database! Exception message: {ex.Message}");
+        }
+    }
+
+    public static void UpdateAnswer(int rowId, string answer)
+    {
+        try
+        {
+            List<Flashcard> flashcards = DbContext.GetAllFlashcards();
+            int index = rowId - 1;
+            int id = (int)flashcards[index].Id;
+            DbContext.UpdateFlashcardAnswer(id, answer);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when updating a Flashcard in the database! Exception message: {ex.Message}");
+        }
+    }
+
+    public static void UpdateStack(int rowId, int stackRowId)
+    {
+        try
+        {
+            List<Flashcard> flashcards = DbContext.GetAllFlashcards();
+            List<Stacks> stacks = DbContext.GetAllStacks();
+            int index = rowId - 1;
+            int id = (int)flashcards[index].Id;
+            int stackId = stacks[stackRowId - 1].Id;
+            DbContext.UpdateFlashcardStack(id, stackId);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when updating a Flashcard in the database! Exception message: {ex.Message}");
+        }
+    }
+
+    public static void RemoveFlashcard(int rowId)
+    {
+        try
+        {
+            List<Flashcard> flashcards = DbContext.GetAllFlashcards();
+            int index = rowId - 1;
+            int id = (int)flashcards[index].Id;
+            DbContext.DeleteFlashcard(id);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when removing a Flashcard from the database! Exception message: {ex.Message}");
+        }
+    }
 }
