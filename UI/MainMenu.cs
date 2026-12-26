@@ -32,6 +32,7 @@ static public class MainMenu
                     StacksUI.Run();
                     break;
                 case 2:
+                    FlashcardsUI.Run();
                     break;
                 case 3:
                     break;

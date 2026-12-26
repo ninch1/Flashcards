@@ -1,5 +1,6 @@
 using System;
 using Dapper;
+using Flashcards.DTOs.Flashcard;
 using Flashcards.DTOs.Stack;
 using Flashcards.Models;
 using Npgsql;
@@ -57,6 +58,76 @@ public static class DbContext
         using var connection = new NpgsqlConnection(connectionString);
         string sql = @"
             DELETE FROM stacks
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { id });
+    }
+
+    public static void FlashcardInsert(FlashcardCreateDTO newFlashcardInput)
+    {
+        List<Stacks> stacks = GetAllStacks();
+        var stackId = stacks[newFlashcardInput.stackId - 1].Id;
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            INSERT INTO flashcards (question, answer, stack_id) VALUES (@question, @answer, @stackId);
+        ";
+        connection.Execute(sql, new
+        {
+            question =
+                newFlashcardInput.question,
+            answer = newFlashcardInput.answer,
+            stackId
+        });
+    }
+
+    public static List<Flashcard> GetAllFlashcards()
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            SELECT id, question, answer, stack_id AS ""StackId"" FROM flashcards
+            ORDER BY id;
+        ";
+        return connection.Query<Flashcard>(sql).ToList();
+    }
+
+    public static void UpdateFlashcardQuestion(int id, string question)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            UPDATE flashcards
+            SET question = @question
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { question, id });
+    }
+
+    public static void UpdateFlashcardAnswer(int id, string answer)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            UPDATE flashcards
+            SET answer = @answer
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { answer, id });
+    }
+
+    public static void UpdateFlashcardStack(int id, int stackId)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            UPDATE flashcards
+            SET stack_id = @stackId
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { stackId, id });
+    }
+
+    public static void DeleteFlashcard(int id)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            DELETE FROM flashcards
             WHERE id = @id;
         ";
         connection.Execute(sql, new { id });
