@@ -36,8 +36,9 @@ public static class StacksServices
     {
         try
         {
-            StackUserDTO? stack = DbContext.GetStackRow(rowId);
-            return stack != null;
+            List<Stacks> stacks = DbContext.GetAllStacks();
+            int index = rowId - 1;
+            return index >= 0 && index < stacks.Count;
         }
         catch (Exception ex)
         {
@@ -49,7 +50,13 @@ public static class StacksServices
     {
         try
         {
-            return DbContext.GetAllStacks();
+            List<Stacks> stacks = DbContext.GetAllStacks();
+            List<StackUserDTO> userStacks = new();
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                userStacks.Add(new StackUserDTO(i + 1, stacks[i].Name));
+            }
+            return userStacks;
         }
         catch (Exception ex)
         {
@@ -61,7 +68,25 @@ public static class StacksServices
     {
         try
         {
-            DbContext.UpdateStack(rowId, newName);
+            List<Stacks> stacks = DbContext.GetAllStacks();
+            int index = rowId - 1;
+            int id = stacks[index].Id;
+            DbContext.UpdateStack(id, newName);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"There was problem when updating a Stack in the database! Exception message: {ex.Message}");
+        }
+    }
+
+    public static void RemoveStack(int rowId)
+    {
+        try
+        {
+            List<Stacks> stacks = DbContext.GetAllStacks();
+            int index = rowId - 1;
+            int id = stacks[index].Id;
+            DbContext.DeleteStack(id);
         }
         catch (Exception ex)
         {

@@ -31,52 +31,34 @@ public static class DbContext
         return stack;
     }
 
-    public static StackUserDTO? GetStackRow(int rowId)
+    public static List<Stacks> GetAllStacks()
     {
         using var connection = new NpgsqlConnection(connectionString);
-        string sql = """
-            SELECT
-                "RowNumber",
-                name AS "Name"
-            FROM (
-                SELECT
-                    ROW_NUMBER() OVER (ORDER BY id) AS "RowNumber",
-                    name
-                FROM stacks
-            ) AS numbered_stacks
-            WHERE "RowNumber" = @rowId;
-            """;
-        StackUserDTO? stack = connection.QueryFirstOrDefault<StackUserDTO>(sql, new { rowId });
-        return stack;
-    }
-
-    public static List<StackUserDTO> GetAllStacks()
-    {
-        using var connection = new NpgsqlConnection(connectionString);
-        string sql = """
-            SELECT
-                ROW_NUMBER() OVER (ORDER BY id) AS "RowNumber",
-                name AS "Name"
-            FROM stacks
+        string sql = @"
+            SELECT id, name FROM stacks
             ORDER BY id;
-            """;
-        return connection.Query<StackUserDTO>(sql).ToList();
+        ";
+        return connection.Query<Stacks>(sql).ToList();
     }
 
-    public static void UpdateStack(int rowId, string newName)
+    public static void UpdateStack(int id, string newName)
     {
         using var connection = new NpgsqlConnection(connectionString);
         string sql = @"
             UPDATE stacks
             SET name = @newName
-            WHERE id = (
-                SELECT id FROM (
-                    SELECT id, ROW_NUMBER() OVER (ORDER BY id) AS RowNum
-                    FROM stacks
-                ) AS subquery
-                WHERE RowNum = @rowId
-            );
+            WHERE id = @id;
         ";
-        connection.Execute(sql, new { newName, rowId });
+        connection.Execute(sql, new { newName, id });
+    }
+
+    public static void DeleteStack(int id)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            DELETE FROM stacks
+            WHERE id = @id;
+        ";
+        connection.Execute(sql, new { id });
     }
 }
