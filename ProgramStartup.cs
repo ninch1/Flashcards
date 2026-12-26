@@ -42,6 +42,17 @@ static public class ProgramStartup
                         REFERENCES stacks(id)
                         ON DELETE CASCADE
                 );
+
+                CREATE TABLE IF NOT EXISTS study_sessions (
+                    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                    stack_id INT NOT NULL REFERENCES stacks(id) ON DELETE CASCADE,
+                    completed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    score INT NOT NULL,
+                    total_cards INT NOT NULL,
+
+                    CONSTRAINT valid_study_session_score
+                        CHECK (total_cards > 0 AND score BETWEEN 0 AND total_cards)
+                );
             ";
             connection.Execute(sql);
         }
