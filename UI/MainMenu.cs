@@ -35,6 +35,7 @@ static public class MainMenu
                     FlashcardsUI.Run();
                     break;
                 case 3:
+                    StudySessionsUI.Run();
                     break;
                 default:
                     break;

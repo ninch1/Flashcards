@@ -132,4 +132,39 @@ public static class DbContext
         ";
         connection.Execute(sql, new { id });
     }
+
+    public static List<Flashcard> GetFlashcardsForStack(int stackId)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            SELECT id, question, answer, stack_id AS ""StackId""
+            FROM flashcards
+            WHERE stack_id = @stackId
+            ORDER BY id;
+        ";
+        return connection.Query<Flashcard>(sql, new { stackId }).ToList();
+    }
+
+    public static void StudySessionInsert(int stackId, int score, int totalCards)
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            INSERT INTO study_sessions (stack_id, score, total_cards)
+            VALUES (@stackId, @score, @totalCards);
+        ";
+        connection.Execute(sql, new { stackId, score, totalCards });
+    }
+
+    public static List<StudySession> GetAllStudySessions()
+    {
+        using var connection = new NpgsqlConnection(connectionString);
+        string sql = @"
+            SELECT stacks.name AS ""StackName"", sessions.completed_at AS ""CompletedAt"",
+                   sessions.score AS ""Score"", sessions.total_cards AS ""TotalCards""
+            FROM study_sessions AS sessions
+            JOIN stacks ON stacks.id = sessions.stack_id
+            ORDER BY sessions.completed_at DESC, sessions.id DESC;
+        ";
+        return connection.Query<StudySession>(sql).ToList();
+    }
 }
